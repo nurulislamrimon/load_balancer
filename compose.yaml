@@ -1,0 +1,18 @@
+x-app: &app
+  build: .
+  image: lb-demo-app
+  init: true
+
+services:
+  app1: { <<: *app, hostname: app1 }
+  app2: { <<: *app, hostname: app2 }
+  app3: { <<: *app, hostname: app3 }
+
+  loadbalancer:
+    image: haproxy:3.2-alpine
+    volumes:
+      - ./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    ports:
+      - "127.0.0.1:8080:8080" # app
+      - "127.0.0.1:8404:8404" # dashboard
+    depends_on: [app1, app2, app3]
